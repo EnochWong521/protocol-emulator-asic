@@ -293,25 +293,14 @@ It does not implement target mode, multi-controller arbitration, a pin-wait
 timeout, or a general-purpose host-driven I²C API. A permanently held LOW line
 still blocks WAIT_PIN until reset or external release.
 
-## Run all fourteen suites
+## Run the RTL regression
 
-All suites pass in Icarus. In Bash from the repo root:
+Install Icarus Verilog and run the regression from the repository root.
 
 ```bash
-set -e
-sources=(rtl/isa_pkg.sv rtl/pc.sv rtl/inst_fetch.sv rtl/control_unit.sv
-         rtl/register_file.sv rtl/shift_datapath.sv rtl/cmp_datapath.sv
-         rtl/wait_timer.sv rtl/protocol_core.sv)
-tops=(tb_pc tb_wait_timer tb_control_unit_fetch tb_control_unit tb_cmp_datapath
-      tb_register_file tb_shift_datapath tb_gpio_sync_startup tb_protocol_core tb_uart_tx tb_uart_rx tb_spi tb_pin_mode tb_i2c)
-repo_dir=$PWD
-build_dir=$(mktemp -d /tmp/protocol-emulator-XXXXXX)
-for top in "${tops[@]}"; do
-  iverilog -g2012 -s "$top" -o "$build_dir/$top.vvp" "${sources[@]}" "tb/$top.sv"
-  (cd "$build_dir" && vvp "$build_dir/$top.vvp" +program="$repo_dir/examples/pin_pulse.hex" \
-    +uart_program="$repo_dir/examples/uart_tx_8n1.hex" \
-    +rx_program="$repo_dir/examples/uart_rx_8n1.hex" \
-    +spi_program="$repo_dir/examples/spi_mode0.hex" \
-    +i2c_program="$repo_dir/examples/i2c_write_read.hex")
-done
+bash scripts/test.sh
 ```
+
+The runner executes all 14 SystemVerilog suites, including the full I²C and SPI
+regressions. The [GitHub Actions workflow](.github/workflows/ci.yml) runs the same
+command with Icarus Verilog 12.0 on Ubuntu 24.04 on pull requests and pushes to `main`.

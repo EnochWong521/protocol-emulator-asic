@@ -15,7 +15,7 @@ module tb_uart_rx;
     int sender_clocks=T, phase_index=0;
     time frame_started;
     longint sample_error;
-    int phase_offsets[0:7]='{1,2,3,4,6,7,8,9};
+    int phase_offsets[0:7];
     always #5 clk=~clk;
     protocol_core dut(.clk(clk),.reset(reset),.inst(inst),.inst_addr(addr),
         .gpio_in_async({2'b0,rx,1'b0}),.gpio_out_value(value),
@@ -65,6 +65,15 @@ module tb_uart_rx;
         @(negedge clk);
     endtask
     initial begin
+        // Icarus Verilog 12.0 requires element assignments for this unpacked array.
+        phase_offsets[0] = 1;
+        phase_offsets[1] = 2;
+        phase_offsets[2] = 3;
+        phase_offsets[3] = 4;
+        phase_offsets[4] = 6;
+        phase_offsets[5] = 7;
+        phase_offsets[6] = 8;
+        phase_offsets[7] = 9;
         if($value$plusargs("rx_program=%s",program_file)) begin end
         for(int i=0;i<256;i++) memory[i]=8'hFF;
         $readmemh(program_file,memory,0,21);
